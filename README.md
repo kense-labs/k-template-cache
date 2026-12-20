@@ -1,6 +1,6 @@
 # k-template-cache
 
-K0377 · 编译模板缓存 · **v0.1.0** · K `>=0.8.5` · [MIT](LICENSE) · [生态目录](https://github.com/kense-labs/kense/tree/main/ecosystem)
+K0377 · 编译模板缓存 · **v0.1.1** · K `>=0.8.5` · [MIT](LICENSE) · [生态目录](https://github.com/kense-labs/kense/tree/main/ecosystem)
 
 有界编译模板缓存，按模板名与源码 FNV-1a 摘要校验缓存命中，容量满时淘汰最旧条目并精确统计命中/未命中。
 
@@ -11,7 +11,7 @@ K0377 · 编译模板缓存 · **v0.1.0** · K `>=0.8.5` · [MIT](LICENSE) · [�
 在消费项目运行以下命令安装并锁定兼容版本，随后在源码中 `import template_cache;`：
 
 ```sh
-k add kense-labs/k-template-cache --version "^0.1.0"
+k add kense-labs/k-template-cache --version "^0.1.1"
 k lock
 k audit
 ```
