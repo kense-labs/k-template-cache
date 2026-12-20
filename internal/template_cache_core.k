@@ -1,4 +1,4 @@
-namespace core;
+namespace template_cache_core;
 
 import std;
 

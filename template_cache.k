@@ -1,7 +1,7 @@
 namespace template_cache;
 
 import std;
-import .internal.core;
+import .internal.template_cache_core;
 
 struct CacheSlot {
     name:     u8[..23] = "",
@@ -29,7 +29,7 @@ fn put_template(c: TemplateCache&, name: const u8[:], src: const u8[:], compiled
     if name.len == 0 || name.len > 23 || compiled.len > 63 || c.capacity <= 0 || c.capacity > 4 {
         return false;
     }
-    let dig = core::source_digest(src);
+    let dig = template_cache_core::source_digest(src);
     c.clock += 1;
     // Update existing or pick empty / oldest slot
     var target:     i64 = -1;
@@ -60,7 +60,7 @@ fn lookup_template(c: TemplateCache&, name: const u8[:], src: const u8[:], out_c
     if name.len == 0 {
         return 2;
     }
-    let digest = core::source_digest(src);
+    let digest = template_cache_core::source_digest(src);
     for i in c.capacity {
         if c.slots[i].used && c.slots[i].name[..] == name {
             if c.slots[i].digest == digest {
