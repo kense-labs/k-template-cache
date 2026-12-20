@@ -17,5 +17,12 @@ fn main() {
     assert(template_cache::put_template(cache, "c", "srcC", "cmpC"));
     assert(template_cache::lookup_template(cache, "a", "srcA", got) == 1);
     assert(template_cache::lookup_template(cache, "c", "srcC", got) == 0 && got[..] == "cmpC");
+
+    // Invalid key, in-place update & diagnostic
+    assert(!template_cache::put_template(cache, "", "s", "c"));
+    assert(template_cache::put_template(cache, "c", "srcC2", "cmpC2"));
+    assert(template_cache::lookup_template(cache, "c", "srcC2", got) == 0 && got[..] == "cmpC2");
+    let rc_k = template_cache::lookup_template(cache, "", "s", got);
+    assert(rc_k == 2 && template_cache::cache_diagnostic(rc_k) == "invalid_key");
     print("E2E OK");
 }
