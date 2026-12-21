@@ -39,4 +39,18 @@ fn main() {
             }
         }
     }
+
+    // Exercise has_template, cached_count, invalidate, clear_cache
+    var c2 = template_cache::TemplateCache { capacity: 2, .. };
+    assert(template_cache::put_template(c2, "k1", "v1", "o1"));
+    assert(template_cache::put_template(c2, "k2", "v2", "o2"));
+    law(idx, true, template_cache::cached_count(c2) == 2 && template_cache::has_template(c2, "k1"), true);
+    idx += 1;
+
+    let inv = template_cache::invalidate(c2, "k1");
+    law(idx, true, inv && template_cache::cached_count(c2) == 1, !template_cache::has_template(c2, "k1"));
+    idx += 1;
+
+    template_cache::clear_cache(c2);
+    law(idx, true, template_cache::cached_count(c2) == 0, true);
 }

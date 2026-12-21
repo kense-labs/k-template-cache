@@ -19,10 +19,48 @@ struct TemplateCache {
     misses:   i64          = 0,
 }
 
-fn cache_diagnostic(rc: i64) -> const u8[:] {
+inline fn cache_diagnostic(rc: i64) -> const u8[:] {
     if rc == 0 { return "hit"; }
     if rc == 1 { return "miss"; }
     return "invalid_key";
+}
+
+inline fn has_template(c: TemplateCache&, name: const u8[:]) -> bool {
+    for i in c.capacity {
+        if c.slots[i & 3].used && c.slots[i & 3].name[..] == name {
+            return true;
+        }
+    }
+    return false;
+}
+
+inline fn cached_count(c: TemplateCache&) -> i64 {
+    var n: i64 = 0;
+    for i in c.capacity {
+        if c.slots[i & 3].used {
+            n += 1;
+        }
+    }
+    return n;
+}
+
+inline fn invalidate(c: TemplateCache&, name: const u8[:]) -> bool {
+    for i in c.capacity {
+        if c.slots[i & 3].used && c.slots[i & 3].name[..] == name {
+            c.slots[i & 3].used = false;
+            return true;
+        }
+    }
+    return false;
+}
+
+inline fn clear_cache(c: TemplateCache&) {
+    for i in 4 {
+        c.slots[i].used = false;
+    }
+    c.clock = 0;
+    c.hits = 0;
+    c.misses = 0;
 }
 
 fn put_template(c: TemplateCache&, name: const u8[:], src: const u8[:], compiled: const u8[:]) -> bool {
@@ -31,27 +69,28 @@ fn put_template(c: TemplateCache&, name: const u8[:], src: const u8[:], compiled
     }
     let dig = template_cache_core::source_digest(src);
     c.clock += 1;
-    // Update existing or pick empty / oldest slot
     var target:     i64 = -1;
     var oldest_gen: i64 = 999999999;
     var oldest_idx: i64 = 0;
     for i in c.capacity {
-        if c.slots[(i) & 3].used && c.slots[(i) & 3].name[..] == name {
-            target = i;
-            break;
-        }
-        if !c.slots[(i) & 3].used && target < 0 {
-            target = i;
-        }
-        if c.slots[(i) & 3].used && c.slots[(i) & 3].gen < oldest_gen {
-            oldest_gen = c.slots[(i) & 3].gen;
-            oldest_idx = i;
+        let idx = i & 3;
+        if c.slots[idx].used {
+            if c.slots[idx].name[..] == name {
+                target = idx;
+                break;
+            }
+            if c.slots[idx].gen < oldest_gen {
+                oldest_gen = c.slots[idx].gen;
+                oldest_idx = idx;
+            }
+        } else if target < 0 {
+            target = idx;
         }
     }
     if target < 0 {
         target = oldest_idx;
     }
-    c.slots[(target) & 3] = CacheSlot { name: name, digest: dig, compiled: compiled, gen: c.clock, used: true };
+    c.slots[target & 3] = CacheSlot { name: name, digest: dig, compiled: compiled, gen: c.clock, used: true };
     return true;
 }
 
@@ -62,10 +101,11 @@ fn lookup_template(c: TemplateCache&, name: const u8[:], src: const u8[:], out_c
     }
     let digest = template_cache_core::source_digest(src);
     for i in c.capacity {
-        if c.slots[(i) & 3].used && c.slots[(i) & 3].name[..] == name {
-            if c.slots[i].digest == digest {
+        let idx = i & 3;
+        if c.slots[idx].used && c.slots[idx].name[..] == name {
+            if c.slots[idx].digest == digest {
                 c.hits += 1;
-                out_compiled = c.slots[(i) & 3].compiled[..];
+                out_compiled = c.slots[idx].compiled[..];
                 return 0;
             }
         }

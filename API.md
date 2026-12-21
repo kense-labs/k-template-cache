@@ -3,8 +3,13 @@
 建议导入名为 `template_cache`。以下为讨论用伪签名，未承诺 K ABI。
 
 ```text
-lookup_template(input, options) -> Result
-cache_diagnostic(error) -> Diagnostic
+put_template(c, name, src, compiled) -> bool
+lookup_template(c, name, src, out_compiled) -> i64
+has_template(c, name) -> bool
+cached_count(c) -> i64
+invalidate(c, name) -> bool
+clear_cache(c)
+cache_diagnostic(rc) -> const u8[:]
 ```
 
 | 契约 | 含义 |
