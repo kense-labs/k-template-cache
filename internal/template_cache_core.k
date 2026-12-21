@@ -2,7 +2,7 @@ namespace template_cache_core;
 
 import std;
 
-fn source_digest(src: const u8[:]) -> u64 {
+inline fn source_digest(src: const u8[:]) -> u64 {
     var h: u64 = 14695981039346656037;
     for i in src.len {
         h ^= src[i];
